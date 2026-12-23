@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>Records Book</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f5c'/%3E%3Cpath d='M18 14h20a8 8 0 0 1 8 8v28H26a8 8 0 0 0-8 8z' fill='%23fff'/%3E%3Cpath d='M26 24h12M26 32h12M26 40h8' stroke='%231f6f5c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --green:#1f6f5c; --green-d:#175447; --green-l:#e6f2ee;
+    --ink:#14201d; --muted:#5b6b66; --line:#d8e2de; --bg:#f4f7f6; --card:#fff;
+    --amber:#b26a00; --amber-l:#fff4e0; --red:#a3271f; --red-l:#fdeceb;
+    --r:14px; --tap:56px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:17px; line-height:1.45;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust:100%;
+  }
+  header.top{
+    position:sticky; top:0; z-index:20; background:var(--green); color:#fff;
+    padding:14px 16px calc(14px); display:flex; align-items:center; gap:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  header.top h1{font-size:19px; margin:0; font-weight:650; letter-spacing:.2px; flex:1}
+  header.top .sub{font-size:13px; opacity:.85; font-weight:400; display:block; margin-top:2px}
+  .back{
+    background:rgba(255,255,255,.16); border:0; color:#fff; width:44px; height:44px;
+    border-radius:12px; font-size:22px; line-height:1; cursor:pointer; flex:none;
+  }
+  main{padding:14px 14px 8px; max-width:720px; margin:0 auto}
+  section.screen{display:none}
+  section.screen.active{display:block}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:16px; margin:0 0 14px; box-shadow:0 1px 2px rgba(20,32,29,.04);
+  }
+  .card h2{font-size:16px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted)}
+  .card h3{font-size:18px; margin:0 0 6px}
+  .muted{color:var(--muted); font-size:15px}
+  .small{font-size:14px}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    min-height:var(--tap); width:100%; padding:14px 18px; border-radius:var(--r);
+    border:1px solid transparent; background:var(--green); color:#fff;
+    font-size:18px; font-weight:650; cursor:pointer; text-align:center;
+  }
+  .btn:active{background:var(--green-d)}
+  .btn.sec{background:#fff; color:var(--green); border-color:var(--green)}
+  .btn.ghost{background:#fff; color:var(--ink); border-color:var(--line); font-weight:600}
+  .btn.danger{background:#fff; color:var(--red); border-color:#e7c3c0}
+  .btn.big{min-height:72px; font-size:20px; flex-direction:column; gap:2px; align-items:flex-start; text-align:left}
+  .btn.big small{font-weight:400; font-size:15px; opacity:.9}
+  .row{display:flex; gap:10px}
+  .row > *{flex:1; min-width:0}
+  .stack > * + *{margin-top:10px}
+  label.field{display:block; margin:0 0 14px}
+  label.field > span{display:block; font-size:15px; font-weight:600; margin-bottom:6px; color:var(--muted)}
+  input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{
+    width:100%; font:inherit; color:var(--ink); background:#fff;
+    border:1px solid #c3d0cb; border-radius:12px; padding:13px 14px; min-height:52px;
+  }
+  textarea{min-height:92px; resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:3px solid #b9dcd2; border-color:var(--green)}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
+  .chip{
+    border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:11px 16px; font:inherit; font-size:16px; font-weight:600; cursor:pointer; min-height:46px;
+  }
+  .chip[aria-pressed=true]{background:var(--green); border-color:var(--green); color:#fff}
+  .pill{display:inline-block; font-size:13px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--green-l); color:var(--green-d)}
+  .pill.amber{background:var(--amber-l); color:var(--amber)}
+  .pill.grey{background:#eef1f0; color:var(--muted)}
+  .last{border-left:4px solid var(--green); background:var(--green-l); border-radius:10px; padding:12px 14px; margin:0 0 14px}
+  .last b{display:block; font-size:15px; color:var(--green-d)}
+  .last p{margin:4px 0 0; font-size:16px}
+  ul.list{list-style:none; margin:0; padding:0}
+  ul.list li{border-top:1px solid var(--line); padding:13px 0}
+  ul.list li:first-child{border-top:0}
+  ul.list li.tap{cursor:pointer}
+  .lihead{display:flex; align-items:baseline; gap:10px; justify-content:space-between}
+  .lihead b{font-size:17px}
+  .when{font-size:14px; color:var(--muted); white-space:nowrap}
+  .entryline{font-size:15px; color:var(--ink); margin-top:3px}
+  .entryline.dim{color:var(--muted)}
+  .when2{font-size:13.5px; color:var(--muted); font-weight:700; letter-spacing:.3px}
+  .lessonline{font-size:17px; font-weight:650; margin:3px 0 2px}
+  nav.bottom{
+    position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex;
+    background:#fff; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav.bottom button{
+    flex:1; border:0; background:none; color:var(--muted); font:inherit; font-size:12.5px;
+    font-weight:600; padding:9px 2px 10px; cursor:pointer; display:flex; flex-direction:column;
+    align-items:center; gap:4px; min-height:60px; justify-content:center;
+  }
+  nav.bottom button svg{width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  nav.bottom button[aria-current=page]{color:var(--green)}
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + env(safe-area-inset-bottom));
+    background:#14201d; color:#fff; padding:13px 18px; border-radius:12px; font-size:16px;
+    z-index:60; opacity:0; pointer-events:none; transition:opacity .18s; max-width:90vw; text-align:center;
+  }
+  .toast.show{opacity:1}
+  .slotrow{display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px solid var(--line)}
+  .slotrow:first-child{border-top:0}
+  .slotrow .t{font-weight:700; font-variant-numeric:tabular-nums; min-width:56px}
+  .slotrow .c{flex:1; font-size:16px}
+  .iconbtn{border:1px solid var(--line); background:#fff; color:var(--red); width:44px; height:44px; border-radius:10px; font-size:20px; cursor:pointer; flex:none}
+  .daygroup{margin-bottom:6px}
+  .daygroup h4{margin:16px 0 4px; font-size:14px; letter-spacing:.8px; text-transform:uppercase; color:var(--muted)}
+  .empty{border:1px dashed #c3d0cb; border-radius:12px; padding:18px; text-align:center; color:var(--muted); font-size:15px}
+  .stickybar{position:fixed; left:0; right:0; bottom:calc(60px + env(safe-area-inset-bottom)); background:linear-gradient(to top,var(--bg) 70%,rgba(244,247,246,0)); padding:10px 14px 12px; z-index:25; display:none}
+  .stickybar.show{display:block}
+  .stickybar .inner{max-width:720px; margin:0 auto}
+  #scr-form{padding-bottom:70px}
+  .printwrap{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; overflow-x:auto}
+  table.book{border-collapse:collapse; width:100%; font-size:11.5px; min-width:560px}
+  table.book th,table.book td{border:1px solid #9fb0aa; padding:5px 6px; vertical-align:top; text-align:left}
+  table.book th{background:#eef1f0; font-size:11.5px; text-transform:uppercase; letter-spacing:.4px}
+  table.book td.d{white-space:nowrap; font-variant-numeric:tabular-nums}
+  .bookhead{text-align:center; margin:0 0 8px}
+  .bookhead h3{margin:0; font-size:15px}
+  .printtable{display:none}
+  .printpreview .pv{border-top:1px solid var(--line); padding:10px 0}
+  .printpreview .pv:first-child{border-top:0}
+  .printpreview .pv b{font-size:15px}
+  .printpreview .pv p{margin:3px 0 0; font-size:14px}
+  .printpreview .pv p.dim{color:var(--muted)}
+  .sigline{margin-top:14px; text-align:right; font-size:13px}
+  .bookhead p{margin:2px 0; font-size:12px; color:#333}
+  .seg{display:flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:0 0 14px}
+  .seg button{flex:1; border:0; background:#fff; padding:13px 8px; font:inherit; font-size:16px; font-weight:600; color:var(--muted); cursor:pointer; min-height:50px}
+  .seg button[aria-pressed=true]{background:var(--green); color:#fff}
+  @media print{
+    body{background:#fff; padding:0; font-size:11px}
+    header.top,nav.bottom,.noprint,.stickybar{display:none !important}
+    main{max-width:none; padding:0}
+    section.screen{display:none !important}
+    section.screen.active{display:block !important}
+    .printwrap{border:0; padding:0; overflow:visible}
+    table.book{min-width:0; width:100%}
+    table.book th,table.book td{border-color:#000}
+    .printpreview{display:none !important}
+    .printtable{display:block !important}
+    @page{size:A4 landscape; margin:10mm}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="back" id="btnBack" aria-label="Back" hidden>&#8249;</button>
+  <div style="flex:1">
+    <h1 id="topTitle">Records Book</h1>
+    <span class="sub" id="topSub"></span>
+  </div>
+</header>
+
+<main>
+  <!-- TODAY -->
+  <section class="screen active" id="scr-today">
+    <div class="card" id="justTaughtCard" hidden>
+      <h2>Just taught</h2>
+      <button class="btn big" id="btnJustTaught">
+        <span id="jtTitle">Add session</span>
+        <small id="jtSub"></small>
+      </button>
+    </div>
+    <div class="card">
+      <h2 id="todayHeading">Today</h2>
+      <ul class="list" id="todayList"></ul>
+    </div>
+    <div class="card" id="quickCard">
+      <h2>Any class</h2>
+      <div class="chips" id="quickClasses"></div>
+    </div>
+  </section>
+
+  <!-- NEW / EDIT SESSION -->
+  <section class="screen" id="scr-form">
+    <div class="last" id="formLast" hidden></div>
+    <form id="sessionForm" autocomplete="off">
+      <div class="card">
+        <h2>Class</h2>
+        <div class="chips" id="formClasses"></div>
+        <div class="row">
+          <label class="field"><span>Date</span><input type="date" id="fDate" required></label>
+          <label class="field"><span>Start time</span><input type="time" id="fTime"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Lesson</h2>
+        <label class="field"><span>Unit</span>
+          <select id="fUnit"></select>
+        </label>
+        <label class="field" style="margin-bottom:0"><span>Lesson title</span>
+          <input type="text" id="fLesson" list="lessonOptions" placeholder="e.g. How much are they?">
+        </label>
+        <datalist id="lessonOptions"></datalist>
+      </div>
+      <div class="card">
+        <h2>What happened</h2>
+        <label class="field"><span>What was covered</span>
+          <textarea id="fCovered" placeholder="Pages, exercises, words taught"></textarea>
+        </label>
+        <label class="field"><span>Activities done</span>
+          <textarea id="fActivities" placeholder="Reading, pair work, game, video"></textarea>
+        </label>
+        <label class="field"><span>Homework given</span>
+          <textarea id="fHomework" placeholder="Exercise page 34, learn the words"></textarea>
+        </label>
+        <label class="field" style="margin-bottom:0"><span>Note (optional)</span>
+          <textarea id="fNote" placeholder="Anything to remember: absent pupils, slow class, test next time"></textarea>
+        </label>
+      </div>
+      <div id="formDeleteWrap" hidden>
+        <button type="button" class="btn danger" id="btnDelete">Delete this entry</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- CLASSES -->
+  <section class="screen" id="scr-classes">
+    <div class="card">
+      <h2>My classes</h2>
+      <ul class="list" id="classesList"></ul>
+    </div>
+  </section>
+
+  <!-- CLASS HISTORY -->
+  <section class="screen" id="scr-class">
+    <div class="last" id="classLast" hidden></div>
+    <div class="card">
+      <h2>History</h2>
+      <ul class="list" id="classHistory"></ul>
+    </div>
+    <button class="btn sec" id="btnClassPrint">Print this class</button>
+  </section>
+
+  <!-- PRINT -->
+  <section class="screen" id="scr-print">
+    <div class="noprint">
+      <div class="seg" id="printScope">
+        <button type="button" data-scope="class" aria-pressed="true">One class</button>
+        <button type="button" data-scope="all" aria-pressed="false">All classes</button>
+      </div>
+      <label class="field" id="printClassWrap"><span>Class</span>
+        <select id="printClass"></select>
+      </label>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn" id="btnPrint">Print / Save PDF</button>
+        <button class="btn ghost" id="btnCsv" style="flex:0 0 40%">Export CSV</button>
+      </div>
+      <p class="muted small">Below is what will print. Print gives A4 landscape, close to the paper book; choose “Save as PDF” in the print dialog to keep a copy.</p>
+    </div>
+    <div class="printwrap" id="printArea"></div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="screen" id="scr-setup">
+    <div class="card">
+      <h2>Teacher</h2>
+      <label class="field"><span>Name on the printed page</span><input type="text" id="sTeacher" placeholder="Mr. Nabil Rkiki"></label>
+      <label class="field" style="margin-bottom:0"><span>School</span><input type="text" id="sSchool" placeholder="Lycée Omar Ibn Abdelaziz"></label>
+    </div>
+    <div class="card">
+      <h2>Weekly timetable</h2>
+      <p class="muted small" style="margin:0 0 6px">Set your week once. The app then knows which class you just taught.</p>
+      <div id="timetable"></div>
+      <div class="stack" style="margin-top:14px">
+        <div class="row">
+          <label class="field" style="margin:0"><span>Day</span>
+            <select id="slotDay"></select>
+          </label>
+          <label class="field" style="margin:0"><span>Start</span><input type="time" id="slotTime" value="08:00"></label>
+        </div>
+        <label class="field" style="margin:0"><span>Class</span>
+          <select id="slotClass"></select>
+        </label>
+        <button type="button" class="btn sec" id="btnAddSlot">Add to timetable</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>My classes</h2>
+      <ul class="list" id="setupClasses"></ul>
+      <div class="row" style="margin-top:12px">
+        <input type="text" id="newClass" placeholder="New class name">
+        <button type="button" class="btn ghost" id="btnAddClass" style="flex:0 0 38%">Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Backup</h2>
+      <p class="muted small" style="margin:0 0 12px">Everything is saved on this phone. Download a backup file now and then; it also moves your book to a new phone.</p>
+      <div class="stack">
+        <button type="button" class="btn ghost" id="btnBackup">Download backup file</button>
+        <label class="btn ghost" style="cursor:pointer">Restore from backup
+          <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+        </label>
+        <button type="button" class="btn danger" id="btnReset">Erase everything</button>
+      </div>
+    </div>
+    <p class="muted small" style="text-align:center; margin:6px 0 20px">Records Book · works offline · no account</p>
+  </section>
+</main>
+
+<nav class="bottom" id="nav">
+  <button data-go="today" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Today
+  </button>
+  <button data-go="classes">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 5v14"/></svg>Classes
+  </button>
+  <button data-go="print">
+    <svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><path d="M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6H7z"/></svg>Print
+  </button>
+  <button data-go="setup">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Setup
+  </button>
+</nav>
+
+<div class="stickybar" id="stickyBar">
+  <div class="inner">
+    <button class="btn" id="btnSave">Save entry</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* Records Book — lesson log for Mr. Nabil Rkiki. Offline, local storage only. */
+(function () {
+  'use strict';
+
+  var KEY = 'recordsbook.v1';
+  var DRAFT = 'recordsbook.draft';
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var BOOK_NAME = { gateway: '1st Bac · Gateway', outlook: 'Common core · Outlook' };
+  var DEFAULT_CLASSES = [
+    { id: 'c4', name: 'TCSF 4', book: 'outlook' },
+    { id: 'c5', name: 'TCSF 5', book: 'outlook' },
+    { id: 'c6', name: 'TCSF 6', book: 'outlook' },
+    { id: 'c7', name: 'TCSF 7', book: 'outlook' },
+    { id: 'b1', name: '1BAC SH 1', book: 'gateway' },
+    { id: 'b2', name: '1BAC SH 2', book: 'gateway' }
+  ];
+
+  var state = null;
+  var view = { screen: 'today', classId: null, editId: null, formClass: null, printScope: 'class' };
+  var backStack = [];
+
+  /* ---------- storage ---------- */
+  function blank() {
+    return { version: 1, teacher: 'Mr. Nabil Rkiki', school: 'Lycée Omar Ibn Abdelaziz', classes: DEFAULT_CLASSES.slice(), slots: [], sessions: [] };
+  }
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    if (!raw) return blank();
+    try {
+      var s = JSON.parse(raw);
+      if (!s || !Array.isArray(s.classes)) return blank();
+      s.sessions = Array.isArray(s.sessions) ? s.sessions : [];
+      s.slots = Array.isArray(s.slots) ? s.slots : [];
+      return s;
+    } catch (e) { return blank(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('Could not save on this phone. Storage may be full.'); }
+  }
+  function uid(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /* ---------- dates ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayISO() { return iso(new Date()); }
+  function parseISO(s) { var p = String(s || '').split('-'); return new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1); }
+  function fmtDate(s) {
+    var d = parseISO(s);
+    return DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function fmtDateShort(s) {
+    var d = parseISO(s);
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+  }
+  function hhmmToMin(t) {
+    var p = String(t || '').split(':');
+    return (+p[0] || 0) * 60 + (+p[1] || 0);
+  }
+  function minToHhmm(m) { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function slotEnd(slot) { return hhmmToMin(slot.time) + (slot.minutes || 55); }
+  function slotRange(slot) { return slot.time + ' – ' + minToHhmm(slotEnd(slot)); }
+  function relDay(isoStr) {
+    var t = todayISO();
+    if (isoStr === t) return 'Today';
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    if (isoStr === iso(y)) return 'Yesterday';
+    return fmtDate(isoStr);
+  }
+
+  /* ---------- dom ---------- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'html') n.innerHTML = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (k) { if (k) n.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
+    return n;
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function cls(id) {
+    for (var i = 0; i < state.classes.length; i++) if (state.classes[i].id === id) return state.classes[i];
+    return null;
+  }
+  function classOrder(id) {
+    for (var i = 0; i < state.classes.length; i++) if (state.classes[i].id === id) return i;
+    return 99;
+  }
+  function sessionsOf(classId) {
+    return state.sessions.filter(function (s) { return s.classId === classId; })
+      .sort(function (a, b) { return (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')); });
+  }
+  function lastSession(classId) { return sessionsOf(classId)[0] || null; }
+  function entryLine(s) {
+    var bits = [];
+    if (s.unit) bits.push('Unit ' + s.unit);
+    if (s.lesson) bits.push(s.lesson);
+    if (!bits.length && s.covered) bits.push(s.covered.slice(0, 60));
+    return bits.join(' · ');
+  }
+
+  /* ---------- navigation ---------- */
+  function go(screen, opts) {
+    opts = opts || {};
+    if (!opts.replace && view.screen !== screen) backStack.push({ screen: view.screen, classId: view.classId });
+    view.screen = screen;
+    if (opts.classId !== undefined) view.classId = opts.classId;
+    var all = document.querySelectorAll('section.screen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === 'scr-' + screen);
+    var navBtns = document.querySelectorAll('nav.bottom button');
+    for (var j = 0; j < navBtns.length; j++) {
+      var on = navBtns[j].getAttribute('data-go') === screen;
+      if (on) navBtns[j].setAttribute('aria-current', 'page'); else navBtns[j].removeAttribute('aria-current');
+    }
+    $('btnBack').hidden = !backStack.length;
+    $('stickyBar').classList.toggle('show', screen === 'form');
+    window.scrollTo(0, 0);
+    if (screen === 'today') renderToday();
+    if (screen === 'classes') renderClasses();
+    if (screen === 'class') renderClass();
+    if (screen === 'print') renderPrint();
+    if (screen === 'setup') renderSetup();
+    updateHeader();
+  }
+  function back() {
+    var prev = backStack.pop() || { screen: 'today', classId: null };
+    view.screen = 'none';
+    go(prev.screen, { replace: true, classId: prev.classId });
+  }
+  function updateHeader() {
+    var titles = { today: 'Records Book', classes: 'My classes', class: 'Class history', print: 'Print', setup: 'Setup', form: view.editId ? 'Edit entry' : 'New entry' };
+    $('topTitle').textContent = titles[view.screen] || 'Records Book';
+    var sub = '';
+    if (view.screen === 'today') {
+      var d = new Date();
+      sub = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    } else if (view.screen === 'class') {
+      var c = cls(view.classId);
+      sub = c ? c.name + ' · ' + BOOK_NAME[c.book] : '';
+    } else if (view.screen === 'form') {
+      var fc = cls(view.formClass);
+      sub = fc ? fc.name : '';
+    }
+    $('topSub').textContent = sub;
+  }
+
+  /* ---------- today ---------- */
+  function todaysSlots() {
+    var day = new Date().getDay();
+    return state.slots.filter(function (s) { return s.day === day; })
+      .sort(function (a, b) { return hhmmToMin(a.time) - hhmmToMin(b.time); });
+  }
+  function loggedToday(classId, time) {
+    var t = todayISO();
+    return state.sessions.some(function (s) {
+      if (s.classId !== classId || s.date !== t) return false;
+      if (!time || !s.time) return true;
+      return Math.abs(hhmmToMin(s.time) - hhmmToMin(time)) < 45;
+    });
+  }
+  function justTaught() {
+    var slots = todaysSlots(), n = nowMin(), best = null;
+    slots.forEach(function (s) {
+      var st = hhmmToMin(s.time), en = slotEnd(s);
+      if (n >= st - 20 && n <= en + 180 && !loggedToday(s.classId, s.time)) {
+        if (!best || st > hhmmToMin(best.time)) best = s;
+      }
+    });
+    if (best) return best;
+    // next class still to come today
+    for (var i = 0; i < slots.length; i++) {
+      if (hhmmToMin(slots[i].time) > n && !loggedToday(slots[i].classId, slots[i].time)) return null;
+    }
+    return null;
+  }
+  function renderToday() {
+    var slots = todaysSlots();
+    var jt = justTaught();
+    var card = $('justTaughtCard');
+    if (jt) {
+      var c = cls(jt.classId);
+      card.hidden = false;
+      $('jtTitle').textContent = 'Add session · ' + (c ? c.name : 'Class');
+      $('jtSub').textContent = slotRange(jt) + ' · you just taught this class';
+      $('btnJustTaught').onclick = function () { openForm({ classId: jt.classId, time: jt.time }); };
+    } else {
+      card.hidden = true;
+    }
+
+    var list = $('todayList');
+    list.innerHTML = '';
+    $('todayHeading').textContent = 'Today · ' + DAYS[new Date().getDay()];
+    if (!slots.length) {
+      list.appendChild(el('li', {}, [el('div', { class: 'empty', text: state.slots.length ? 'No class today.' : 'Your timetable is empty. Open Setup to add your week.' })]));
+    }
+    slots.forEach(function (slot) {
+      var c = cls(slot.classId);
+      if (!c) return;
+      var done = state.sessions.filter(function (s) { return s.classId === slot.classId && s.date === todayISO(); })[0];
+      var li = el('li', { class: 'tap' });
+      li.appendChild(el('div', { class: 'lihead' }, [
+        el('b', { text: c.name }),
+        el('span', { class: 'when', text: slot.time + ' – ' + minToHhmm(slotEnd(slot)) })
+      ]));
+      if (done) {
+        li.appendChild(el('div', { class: 'entryline' }, [
+          el('span', { class: 'pill', text: 'Logged' }), ' ', entryLine(done) || 'Saved'
+        ]));
+      } else {
+        li.appendChild(el('div', { class: 'entryline dim', text: 'Not written yet · tap to add' }));
+      }
+      li.onclick = function () { openForm({ classId: c.id, time: slot.time }); };
+      list.appendChild(li);
+    });
+
+    var qc = $('quickClasses');
+    qc.innerHTML = '';
+    state.classes.forEach(function (c) {
+      var b = el('button', { class: 'chip', type: 'button', text: c.name });
+      b.onclick = function () { openForm({ classId: c.id }); };
+      qc.appendChild(b);
+    });
+  }
+
+  /* ---------- form ---------- */
+  function openForm(opts) {
+    opts = opts || {};
+    view.editId = opts.sessionId || null;
+    var s = opts.sessionId ? state.sessions.filter(function (x) { return x.id === opts.sessionId; })[0] : null;
+    var classId = s ? s.classId : (opts.classId || (state.classes[0] && state.classes[0].id));
+    view.formClass = classId;
+
+    $('fDate').value = s ? s.date : todayISO();
+    $('fTime').value = s ? (s.time || '') : (opts.time || '');
+    $('fUnit').innerHTML = '<option value="">—</option>' + Array.from({ length: 10 }, function (_, i) {
+      return '<option value="' + (i + 1) + '">Unit ' + (i + 1) + '</option>';
+    }).join('');
+    $('fUnit').value = s ? (s.unit || '') : '';
+    $('fLesson').value = s ? (s.lesson || '') : '';
+    $('fCovered').value = s ? (s.covered || '') : '';
+    $('fActivities').value = s ? (s.activities || '') : '';
+    $('fHomework').value = s ? (s.homework || '') : '';
+    $('fNote').value = s ? (s.note || '') : '';
+    $('formDeleteWrap').hidden = !s;
+
+    if (!s) {
+      try {
+        var d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+        if (d && d.classId === classId && (Date.now() - d.ts) < 12 * 3600 * 1000) {
+          $('fLesson').value = d.lesson || ''; $('fUnit').value = d.unit || '';
+          $('fCovered').value = d.covered || ''; $('fActivities').value = d.activities || '';
+          $('fHomework').value = d.homework || ''; $('fNote').value = d.note || '';
+          toast('Draft from before was kept');
+        }
+      } catch (e) {}
+    }
+
+    renderFormClasses(classId);
+    renderFormLast(classId);
+    go('form');
+    window.setTimeout(function () { $('fLesson').focus(); }, 120);
+  }
+  function renderFormClasses(classId) {
+    var wrap = $('formClasses');
+    wrap.innerHTML = '';
+    state.classes.forEach(function (c) {
+      var b = el('button', { class: 'chip', type: 'button', text: c.name });
+      b.setAttribute('aria-pressed', String(c.id === classId));
+      b.onclick = function () {
+        view.formClass = c.id;
+        renderFormClasses(c.id);
+        renderFormLast(c.id);
+        updateHeader();
+        updateLessonOptions(c.id);
+      };
+      wrap.appendChild(b);
+    });
+    updateLessonOptions(classId);
+  }
+  function updateLessonOptions(classId) {
+    var dl = $('lessonOptions');
+    dl.innerHTML = '';
+    var seen = {};
+    sessionsOf(classId).forEach(function (s) {
+      if (s.lesson && !seen[s.lesson]) { seen[s.lesson] = 1; dl.appendChild(el('option', { value: s.lesson })); }
+    });
+  }
+  function renderFormLast(classId) {
+    var box = $('formLast');
+    var s = lastSession(classId);
+    if (!s) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '';
+    box.appendChild(el('b', { text: 'Last time · ' + relDay(s.date) }));
+    box.appendChild(el('p', { text: (entryLine(s) || 'No lesson title') }));
+    if (s.homework) box.appendChild(el('p', { class: 'small', text: 'Homework given: ' + s.homework }));
+  }
+  function collectForm() {
+    return {
+      classId: view.formClass,
+      date: $('fDate').value || todayISO(),
+      time: $('fTime').value || '',
+      unit: $('fUnit').value || '',
+      lesson: $('fLesson').value.trim(),
+      covered: $('fCovered').value.trim(),
+      activities: $('fActivities').value.trim(),
+      homework: $('fHomework').value.trim(),
+      note: $('fNote').value.trim()
+    };
+  }
+  function saveForm() {
+    var f = collectForm();
+    if (!f.classId) { toast('Pick the class first'); return; }
+    if (!f.lesson && !f.covered) { toast('Write the lesson title or what was covered'); return; }
+    if (view.editId) {
+      var s = state.sessions.filter(function (x) { return x.id === view.editId; })[0];
+      if (s) { for (var k in f) s[k] = f[k]; s.edited = Date.now(); }
+    } else {
+      f.id = uid('s');
+      f.created = Date.now();
+      state.sessions.push(f);
+    }
+    save();
+    try { localStorage.removeItem(DRAFT); } catch (e) {}
+    toast(view.editId ? 'Entry updated' : 'Saved');
+    var cid = f.classId;
+    view.editId = null;
+    if (view.screen === 'form' && backStack.length && backStack[backStack.length - 1].screen === 'class') {
+      back();
+    } else {
+      backStack = [];
+      go('today', { replace: true });
+    }
+    view.classId = cid;
+  }
+  function draftSave() {
+    if (view.editId) return;
+    var f = collectForm();
+    try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign({ ts: Date.now() }, f))); } catch (e) {}
+  }
+  function deleteEntry() {
+    if (!view.editId) return;
+    if (!window.confirm('Delete this entry? It cannot be undone.')) return;
+    state.sessions = state.sessions.filter(function (x) { return x.id !== view.editId; });
+    save();
+    view.editId = null;
+    toast('Entry deleted');
+    backStack = [];
+    go('today', { replace: true });
+  }
+
+  /* ---------- classes ---------- */
+  function renderClasses() {
+    var ul = $('classesList');
+    ul.innerHTML = '';
+    if (!state.classes.length) {
+      ul.appendChild(el('li', {}, [el('div', { class: 'empty', text: 'No classes yet. Add them in Setup.' })]));
+    }
+    state.classes.forEach(function (c) {
+      var all = sessionsOf(c.id);
+      var last = all[0];
+      var li = el('li', { class: 'tap' });
+      li.appendChild(el('div', { class: 'lihead' }, [
+        el('b', { text: c.name }),
+        el('span', { class: 'when', text: all.length + (all.length === 1 ? ' entry' : ' entries') })
+      ]));
+      li.appendChild(el('div', { class: 'small muted', text: BOOK_NAME[c.book] || '' }));
+      li.appendChild(el('div', { class: 'entryline' + (last ? '' : ' dim'), text: last ? relDay(last.date) + ' · ' + (entryLine(last) || 'Saved') : 'Nothing written yet' }));
+      li.onclick = function () { go('class', { classId: c.id }); };
+      ul.appendChild(li);
+    });
+  }
+  function renderClass() {
+    var c = cls(view.classId);
+    if (!c) { go('classes', { replace: true }); return; }
+    var all = sessionsOf(c.id);
+    var box = $('classLast');
+    if (all[0]) {
+      var s = all[0];
+      box.hidden = false;
+      box.innerHTML = '';
+      box.appendChild(el('b', { text: 'Where this class stopped · ' + relDay(s.date) }));
+      box.appendChild(el('p', { text: entryLine(s) || 'Saved entry' }));
+      if (s.homework) box.appendChild(el('p', { class: 'small', text: 'Homework: ' + s.homework }));
+    } else box.hidden = true;
+
+    var ul = $('classHistory');
+    ul.innerHTML = '';
+    if (!all.length) {
+      ul.appendChild(el('li', {}, [el('div', { class: 'empty', text: 'No entries for this class yet.' })]));
+    }
+    all.forEach(function (s) {
+      var li = el('li', { class: 'tap' });
+      li.appendChild(el('div', { class: 'when2', text: fmtDate(s.date) + (s.time ? ' · ' + s.time : '') }));
+      li.appendChild(el('div', { class: 'lessonline', text: entryLine(s) || 'Saved entry' }));
+      if (s.covered) li.appendChild(el('div', { class: 'entryline', text: s.covered }));
+      var extra = [];
+      if (s.activities) extra.push('Activities: ' + s.activities);
+      if (s.homework) extra.push('Homework: ' + s.homework);
+      if (s.note) extra.push('Note: ' + s.note);
+      if (extra.length) li.appendChild(el('div', { class: 'small muted', text: extra.join(' · ') }));
+      li.onclick = function () { openForm({ sessionId: s.id }); };
+      ul.appendChild(li);
+    });
+    $('btnClassPrint').onclick = function () {
+      view.printScope = 'class';
+      view.printClass = c.id;
+      go('print');
+    };
+  }
+
+  /* ---------- print ---------- */
+  function renderPrint() {
+    var sel = $('printClass');
+    if (!sel.options.length || sel.dataset.built !== state.classes.map(function (c) { return c.id; }).join(',')) {
+      sel.innerHTML = '';
+      state.classes.forEach(function (c) {
+        var o = el('option', { value: c.id, text: c.name });
+        sel.appendChild(o);
+      });
+      sel.dataset.built = state.classes.map(function (c) { return c.id; }).join(',');
+    }
+    if (view.printClass) sel.value = view.printClass;
+    else view.printClass = sel.value;
+    $('printClassWrap').style.display = view.printScope === 'class' ? '' : 'none';
+    var seg = $('printScope').querySelectorAll('button');
+    for (var i = 0; i < seg.length; i++) seg[i].setAttribute('aria-pressed', String(seg[i].getAttribute('data-scope') === view.printScope));
+    buildPrintTable();
+  }
+  function buildPrintTable() {
+    var area = $('printArea');
+    area.innerHTML = '';
+    var rows;
+    var title;
+    if (view.printScope === 'all') {
+      rows = state.sessions.slice().sort(function (a, b) {
+        return (classOrder(a.classId) - classOrder(b.classId)) || (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''));
+      });
+      title = 'All classes';
+    } else {
+      var c = cls(view.printClass);
+      rows = sessionsOf(view.printClass).slice().reverse();
+      title = c ? c.name + ' · ' + (BOOK_NAME[c.book] || '') : '';
+    }
+    var head = el('div', { class: 'bookhead' });
+    if (state.school) head.appendChild(el('h3', { text: state.school }));
+    head.appendChild(el('p', { text: (state.teacher || 'Teacher') + ' — Records book' }));
+    head.appendChild(el('p', { text: title + (rows.length ? ' · ' + rows.length + ' entries' : '') }));
+    area.appendChild(head);
+
+    if (!rows.length) {
+      area.appendChild(el('div', { class: 'empty', text: 'Nothing to print yet for this choice.' }));
+      return;
+    }
+    var preview = el('div', { class: 'printpreview' });
+    rows.forEach(function (s) {
+      var c = cls(s.classId);
+      var pv = el('div', { class: 'pv' });
+      pv.appendChild(el('b', { text: fmtDateShort(s.date) + ' · ' + (c ? c.name : '') + ' · ' + (entryLine(s) || 'Saved entry') }));
+      if (s.covered) pv.appendChild(el('p', { text: s.covered }));
+      var extra = [];
+      if (s.activities) extra.push('Activities: ' + s.activities);
+      if (s.homework) extra.push('Homework: ' + s.homework);
+      if (s.note) extra.push('Note: ' + s.note);
+      if (extra.length) pv.appendChild(el('p', { class: 'dim', text: extra.join(' · ') }));
+      preview.appendChild(pv);
+    });
+    area.appendChild(preview);
+
+    var tableWrap = el('div', { class: 'printtable' });
+    var table = el('table', { class: 'book' });
+    var thead = el('thead');
+    thead.appendChild(el('tr', {}, [
+      el('th', { text: 'Date' }), el('th', { text: 'Class' }), el('th', { text: 'Unit & lesson' }),
+      el('th', { text: 'What was covered' }), el('th', { text: 'Activities' }), el('th', { text: 'Homework' }), el('th', { text: 'Note' })
+    ]));
+    table.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (s) {
+      var c = cls(s.classId);
+      tb.appendChild(el('tr', {}, [
+        el('td', { class: 'd', text: fmtDateShort(s.date) }),
+        el('td', { text: c ? c.name : '' }),
+        el('td', { text: (s.unit ? 'Unit ' + s.unit + ' — ' : '') + (s.lesson || '') }),
+        el('td', { text: s.covered || '' }),
+        el('td', { text: s.activities || '' }),
+        el('td', { text: s.homework || '' }),
+        el('td', { text: s.note || '' })
+      ]));
+    });
+    table.appendChild(tb);
+    tableWrap.appendChild(table);
+    tableWrap.appendChild(el('div', { class: 'sigline', text: 'Teacher signature: ____________________' }));
+    area.appendChild(tableWrap);
+  }
+  function exportCsv() {
+    var rows = state.sessions.slice().sort(function (a, b) {
+      return (classOrder(a.classId) - classOrder(b.classId)) || (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''));
+    });
+    var lines = [['Date', 'Class', 'Start', 'Unit', 'Lesson', 'Covered', 'Activities', 'Homework', 'Note'].join(',')];
+    rows.forEach(function (s) {
+      var c = cls(s.classId);
+      var cells = [s.date, c ? c.name : '', s.time || '', s.unit || '', s.lesson || '', s.covered || '', s.activities || '', s.homework || '', s.note || ''];
+      lines.push(cells.map(function (v) {
+        v = String(v).replace(/"/g, '""');
+        return '"' + v + '"';
+      }).join(','));
+    });
+    download('records-book.csv', '\ufeff' + lines.join('\r\n'), 'text/csv');
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+    toast('File downloaded');
+  }
+
+  /* ---------- setup ---------- */
+  function renderSetup() {
+    $('sTeacher').value = state.teacher || '';
+    $('sSchool').value = state.school || '';
+
+    var daySel = $('slotDay');
+    if (!daySel.options.length) {
+      [1, 2, 3, 4, 5, 6].forEach(function (d) { daySel.appendChild(el('option', { value: String(d), text: DAYS[d] })); });
+      daySel.value = String(new Date().getDay() || 1);
+    }
+    var classSel = $('slotClass');
+    var sig = state.classes.map(function (c) { return c.id; }).join(',');
+    if (classSel.dataset.built !== sig) {
+      classSel.innerHTML = '';
+      state.classes.forEach(function (c) { classSel.appendChild(el('option', { value: c.id, text: c.name })); });
+      classSel.dataset.built = sig;
+    }
+
+    var tt = $('timetable');
+    tt.innerHTML = '';
+    var any = false;
+    [1, 2, 3, 4, 5, 6].forEach(function (d) {
+      var slots = state.slots.filter(function (s) { return s.day === d; })
+        .sort(function (a, b) { return hhmmToMin(a.time) - hhmmToMin(b.time); });
+      if (!slots.length) return;
+      any = true;
+      var g = el('div', { class: 'daygroup' });
+      g.appendChild(el('h4', { text: DAYS[d] }));
+      slots.forEach(function (s) {
+        var c = cls(s.classId);
+        var row = el('div', { class: 'slotrow' });
+        row.appendChild(el('span', { class: 't', text: s.time }));
+        row.appendChild(el('span', { class: 'c', text: (c ? c.name : '?') + ' · ' + (s.minutes || 55) + ' min' }));
+        var del = el('button', { class: 'iconbtn', type: 'button', text: '×', 'aria-label': 'Remove' });
+        del.onclick = function () {
+          state.slots = state.slots.filter(function (x) { return x.id !== s.id; });
+          save(); renderSetup(); toast('Removed');
+        };
+        row.appendChild(del);
+        g.appendChild(row);
+      });
+      tt.appendChild(g);
+    });
+    if (!any) tt.appendChild(el('div', { class: 'empty', text: 'No lessons in the week yet. Add them below.' }));
+
+    var ul = $('setupClasses');
+    ul.innerHTML = '';
+    state.classes.forEach(function (c) {
+      var li = el('li');
+      var inp = el('input', { type: 'text', value: c.name, 'aria-label': 'Class name' });
+      inp.onchange = function () { c.name = inp.value.trim() || c.name; save(); renderSetup(); };
+      var book = el('select', { 'aria-label': 'Book' });
+      [['outlook', 'Outlook (common core)'], ['gateway', 'Gateway (1st Bac)']].forEach(function (o) {
+        book.appendChild(el('option', { value: o[0], text: o[1] }));
+      });
+      book.value = c.book || 'outlook';
+      book.onchange = function () { c.book = book.value; save(); };
+      var del = el('button', { class: 'iconbtn', type: 'button', text: '×', 'aria-label': 'Remove class' });
+      del.onclick = function () {
+        if (!window.confirm('Remove ' + c.name + '? Its entries stay saved but hidden.')) return;
+        state.classes = state.classes.filter(function (x) { return x.id !== c.id; });
+        save(); renderSetup(); toast('Class removed');
+      };
+      li.appendChild(el('div', { class: 'row', style: 'align-items:center' }, [inp, del]));
+      li.appendChild(el('div', { style: 'margin-top:8px' }, [book]));
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function wire() {
+    $('btnBack').onclick = back;
+    var navBtns = document.querySelectorAll('nav.bottom button');
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].onclick = function () { backStack = []; go(this.getAttribute('data-go'), { replace: true }); };
+    }
+    $('sessionForm').addEventListener('submit', function (e) { e.preventDefault(); saveForm(); });
+    $('btnSave').onclick = saveForm;
+    $('btnDelete').onclick = deleteEntry;
+    ['fLesson', 'fUnit', 'fCovered', 'fActivities', 'fHomework', 'fNote', 'fDate', 'fTime'].forEach(function (id) {
+      var n = $(id);
+      n.addEventListener('input', draftSave);
+      n.addEventListener('change', draftSave);
+    });
+    $('printScope').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      view.printScope = b.getAttribute('data-scope');
+      renderPrint();
+    });
+    $('printClass').onchange = function () { view.printClass = this.value; buildPrintTable(); };
+    $('btnPrint').onclick = function () { buildPrintTable(); window.print(); };
+    $('btnCsv').onclick = exportCsv;
+    $('sTeacher').oninput = function () { state.teacher = this.value.trim(); save(); };
+    $('sSchool').oninput = function () { state.school = this.value.trim(); save(); };
+    $('btnAddSlot').onclick = function () {
+      var day = +$('slotDay').value, time = $('slotTime').value, classId = $('slotClass').value;
+      if (!time || !classId) { toast('Pick a time and a class'); return; }
+      state.slots.push({ id: uid('t'), day: day, time: time, classId: classId, minutes: 55 });
+      save(); renderSetup(); toast('Added to ' + DAYS[day]);
+    };
+    $('btnAddClass').onclick = function () {
+      var v = $('newClass').value.trim();
+      if (!v) { toast('Type the class name'); return; }
+      state.classes.push({ id: uid('c'), name: v, book: 'outlook' });
+      save(); $('newClass').value = ''; renderSetup(); toast('Class added');
+    };
+    $('btnBackup').onclick = function () {
+      download('records-book-backup-' + todayISO() + '.json', JSON.stringify(state, null, 1));
+    };
+    $('restoreFile').onchange = function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var s = JSON.parse(r.result);
+          if (!s || !Array.isArray(s.classes) || !Array.isArray(s.sessions)) throw new Error('bad');
+          if (!window.confirm('Replace everything on this phone with the backup (' + s.sessions.length + ' entries)?')) return;
+          state = s; save(); go('today', { replace: true }); toast('Backup restored');
+        } catch (e) { toast('That file is not a Records Book backup'); }
+      };
+      r.readAsText(f);
+      this.value = '';
+    };
+    $('btnReset').onclick = function () {
+      if (!window.confirm('Erase all entries, classes and timetable on this phone?')) return;
+      if (!window.confirm('Really erase everything? Download a backup first if you are not sure.')) return;
+      state = blank(); save(); go('today', { replace: true }); toast('Erased');
+    };
+  }
+
+  function boot() {
+    state = load();
+    wire();
+    go('today', { replace: true });
+    if (!state.slots.length && !state.sessions.length) {
+      // first run: send him to Setup, but keep Today one tap away
+      go('setup');
+      toast('Start here: add your week');
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>
